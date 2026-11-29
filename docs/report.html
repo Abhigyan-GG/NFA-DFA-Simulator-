@@ -1,0 +1,108 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>CSET302 · NFA to DFA Conversion Simulator</title>
+<style>
+@page{size:A4;margin:15mm 17mm}
+*{box-sizing:border-box}body{max-width:176mm;margin:0 auto;color:#1b3235;font:10.5pt/1.48 "Segoe UI",Arial,sans-serif}section{break-after:page}section:last-child{break-after:auto}
+header{border-bottom:2px solid #2b6b5b;padding:0 0 2mm;color:#45685b;font-weight:650;letter-spacing:.035em;font-size:9pt}
+h1,h2{font-family:Georgia,serif;line-height:1.14;font-weight:500;letter-spacing:-.035em}h1{font-size:32pt;margin:7mm 0 2mm}h2{font-size:25pt;margin:6mm 0 3mm}h3{font-size:12pt;margin:4.5mm 0 1mm}p{margin:1.2mm 0 2.5mm}.lead{font-size:13pt;color:#356457}
+table{border-collapse:collapse;width:100%;margin:2mm 0;font-size:9.6pt}th,td{padding:1.8mm 2mm;border:1px solid #cfdbd6;text-align:left;vertical-align:top}th{background:#e6f0e9}a{color:#155b50}pre,.formula{background:#f1f6f2;border-left:3px solid #85b59b;padding:3mm 4mm;font:9.7pt/1.45 Consolas,monospace;white-space:pre-wrap}.formula{font-family:Georgia,serif;font-size:11pt}
+figure{margin:3mm 0}img{display:block;max-width:100%;margin:auto;border:1px solid #c4d1cb}.workspace-img{max-height:178mm}.trace-img{max-height:74mm}figcaption{font-size:9.2pt;color:#4c625c;margin-top:2mm}li{margin-bottom:1.5mm}ol{padding-left:5mm}
+.flow{padding:3mm;background:#edf4ef;text-align:center;font-weight:600}.wire td{text-align:center;vertical-align:middle}.small{font-size:9pt}code{font-size:.94em}
+@media screen{body{padding:5mm 0;background:#fff}section{padding:4mm 0 8mm;border-bottom:1px solid #aaa}}
+</style></head><body>
+<section>
+<header>CSET302 · Automata Theory and Computability · Simulator Design M1</header>
+<h1>NFA to DFA conversion simulator</h1><p class="lead">Subset Studio · Project design and implementation report</p>
+<h3>Problem and objective</h3>
+<p>An NFA can reach several states after reading one symbol. A student converting it by hand must track all surviving branches, recognize previously discovered sets, and decide which sets accept. The objective is to make each of these decisions visible and to check the resulting machine on the same input word.</p>
+<h3>Formal specification</h3>
+<p>The input is an ordinary NFA N = (Q, Σ, δ, q₀, F), with a finite nonempty state set Q, a finite nonempty alphabet Σ, a single start state q₀ ∈ Q, accepting states F ⊆ Q, and δ: Q × Σ → 𝒫(Q). Each move consumes one symbol. An empty table cell denotes ∅. The empty word ε consumes zero symbols.</p>
+<p>The output DFA is M = (R, Σ, Δ, {q₀}, A), where R contains the subsets of Q reachable from {q₀}. Every transition and accepting state follows these rules.</p>
+<div class="formula">Δ(S, a) = ⋃<sub>q ∈ S</sub> δ(q, a) &nbsp;&nbsp;&nbsp;&nbsp; A = {S ∈ R | S ∩ F ≠ ∅}</div>
+<p>The simulator returns a complete transition table, the NFA subset behind each DFA label, a construction trace, and an acceptance result with both execution paths.</p>
+<h3>Existing tools and feasibility</h3>
+<table><thead><tr><th>Tool reviewed</th><th>What it offers and what this project emphasizes</th></tr></thead><tbody>
+<tr><td>JFLAP</td><td>Its conversion exercise expands a selected group on a terminal and also supports completing the machine. Subset Studio uses a table-first workflow so the class can inspect the operands and result of each union. <a href="https://www.jflap.org/tutorial/fa/nfa2dfa/index.html">JFLAP conversion tutorial</a></td></tr>
+<tr><td>Finite State Machine Designer</td><td>Its drawing interface and export options support preparing state diagrams. This project addresses the computation behind a diagram by generating reachable subsets and testing words. <a href="https://www.madebyevan.com/fsm/">Designer by Evan Wallace</a></td></tr>
+</tbody></table>
+<p>Small teaching examples fit in browser memory. The implementation uses plain JavaScript, local files and a bounded queue. It can run on a classroom laptop without a server or internet connection.</p>
+</section>
+<section>
+<header>CSET302 · M1 · System design</header><h2>From definition to validation</h2>
+<div class="flow">NFA editor → validate definition → expand reachable subsets → DFA table</div>
+<div class="flow">Test word → run NFA and DFA independently → compare verdicts and traces</div>
+<h3>Modules and interfaces</h3>
+<table><tr><th>Module</th><th>Input, processing and output</th></tr>
+<tr><td><code>index.html</code> and <code>studio.css</code></td><td>Labelled form fields, editable NFA matrix, generated DFA table, step navigator and tester. The two-column workspace stacks vertically on narrow screens.</td></tr>
+<tr><td><code>studio.js</code></td><td>Maps editable cells by state and symbol, validates on conversion, and renders the current result. Edits hide old results until conversion succeeds.</td></tr>
+<tr><td><code>automata.js</code></td><td><code>readNfa</code> creates an indexed transition matrix. <code>convert</code> returns subsets, deterministic transition rows and ordered construction steps. <code>trace</code> returns both machine configurations at each prefix.</td></tr>
+<tr><td><code>examples.js</code></td><td>Three editable definitions illustrate branching, a reachable empty subset and an accepting start state.</td></tr>
+<tr><td><code>tests/</code></td><td>The Node suite checks the algorithm and language oracles. The optional browser check exercises the controls and captures report figures.</td></tr></table>
+<h3>Interface wireframe</h3>
+<table class="wire"><tr><th colspan="2">Simulator title and example selector</th></tr><tr><td rowspan="2">NFA definition<br>States · Alphabet<br>Start · Accepting states<br>Editable transition grid<br><b>Convert to DFA</b></td><td>DFA state | NFA subset | one destination per symbol</td></tr><tr><td>Subset construction<br>Source subset → symbol → destination subset<br>Union and discovery decision · Previous / Next step</td></tr><tr><td></td><td>String tester · Verdict · Expandable prefix trace</td></tr></table>
+<h3>Design decisions</h3>
+<p>State names become integer indices so discovery order and set membership are independent of spelling. Each subset uses the sorted sequence of its indices as a key. Thus destinations entered as “q0, q1” and “q1, q0” identify the same set.</p>
+<p>The editor rejects undeclared states, duplicate entries and ambiguous alphabet tokens. It distinguishes a rejected word over Σ from a word containing a symbol outside Σ. Empty accepting sets, missing moves and cycles are valid inputs.</p>
+</section>
+<section><header>CSET302 · M1 · Algorithm and manual validation</header><h2>Subset construction</h2>
+<pre>Insert {q₀} as D0 in a queue and a subset-to-ID map.
+While an unprocessed subset S remains:
+    For each symbol a in alphabet order:
+        T ← empty set
+        For each q in S: add all states in δ(q, a) to T
+        If T is new: give it the next DFA ID and enqueue it
+        Record Δ(S, a) = T and the discovery decision
+Mark each registered subset accepting if it intersects F.</pre>
+<h3>Why it works</h3>
+<p>After any prefix w, the current DFA subset equals the full set of NFA states reachable on w. For ε both start at {q₀}. If the equality holds for w, reading a symbol a takes exactly the union of moves from those active states, which is Δ(S, a). Induction gives equality for every word. Both machines accept precisely when an active state belongs to F.</p>
+<p>Only finitely many subsets exist (at most 2<sup>|Q|</sup>), and each enters the queue once. A reachable ∅ loops to itself on every symbol. Each reachable subset has exactly one recorded destination per symbol.</p>
+<h3>Worked example — binary strings ending in 01</h3>
+<p>q0 loops on both digits. On 0 it can also guess the start of the final pair and move to q1. From q1, only 1 leads to accepting q2. That branch must finish at the end of the word.</p>
+<table><tr><th>NFA state</th><th>0</th><th>1</th></tr>
+<tr><td>→ q0</td><td>{q0, q1}</td><td>{q0}</td></tr><tr><td>q1</td><td>∅</td><td>{q2}</td></tr><tr><td>◎ q2</td><td>∅</td><td>∅</td></tr></table>
+<table><tr><th>Manual expansion</th><th>On 0</th><th>On 1</th></tr>
+<tr><td>D0 = {q0}</td><td>{q0,q1} = D1, new</td><td>{q0} = D0</td></tr>
+<tr><td>D1 = {q0,q1}</td><td>{q0,q1} ∪ ∅ = D1</td><td>{q0} ∪ {q2} = D2, new</td></tr>
+<tr><td>D2 = {q0,q2}, accepting</td><td>{q0,q1} ∪ ∅ = D1</td><td>{q0} ∪ ∅ = D0</td></tr></table>
+<p>For 101, the path is D0 → D0 → D1 → D2. The last subset contains q2, so the word is accepted. Reading another 0 reaches D1 and rejects 1010. The algorithm test compares all six transitions with this hand-computed table.</p>
+</section>
+<section><header>CSET302 · M2 · Working implementation</header><h2>The conversion workspace</h2>
+<p>Opening <code>index.html</code> loads the worked example. Edit a transition and convert again to see how the reachable subsets change. The left table accepts multiple destinations per cell. The generated table has one DFA destination per cell.</p>
+<figure><img class="workspace-img" src="workspace.png" alt="Simulator showing the editable NFA, generated DFA and the expansion from D1 on 1 to D2"><figcaption>Browser capture of the fourth expansion. From {q0, q1} on 1, the union contains q0 and q2. The simulator discovers D2 and marks it accepting.</figcaption></figure>
+<h3>Representation and cost</h3>
+<p>For r reachable subsets and k symbols, the output contains rk transitions. With n NFA states and dense transition sets, union and canonical sorting cost up to O(n² + n log n) per transition. Storing the NFA, subsets, transition table and step records uses O(kn² + rn + rk) space. Reachable-state growth is exponential in the worst case.</p>
+</section>
+<section><header>CSET302 · M2 · Test evidence</header><h2>Expected and observed results</h2>
+<p>The expected verdicts come from the example languages. The observed columns summarize the two separate verdicts checked in Chrome. In the acceptance trace below, the NFA reaches two states while the DFA reaches one state representing that pair.</p>
+<table><tr><th>Example</th><th>Word</th><th>Expected</th><th>NFA</th><th>DFA</th></tr>
+<tr><td>Ends in 01</td><td>101</td><td>Accept</td><td>Accept</td><td>Accept</td></tr>
+<tr><td>Ends in 01</td><td>010</td><td>Reject</td><td>Reject</td><td>Reject</td></tr>
+<tr><td>Ends in 01</td><td>ε</td><td>Reject</td><td>Reject</td><td>Reject</td></tr>
+<tr><td>Only the word a</td><td>a</td><td>Accept</td><td>Accept</td><td>Accept</td></tr>
+<tr><td>Only the word a</td><td>ab</td><td>Reject</td><td>Reject</td><td>Reject</td></tr>
+<tr><td>Only the word a</td><td>b</td><td>Reject</td><td>Reject</td><td>Reject</td></tr>
+<tr><td>Even number of 1s</td><td>ε</td><td>Accept</td><td>Accept</td><td>Accept</td></tr>
+<tr><td>Even number of 1s</td><td>1</td><td>Reject</td><td>Reject</td><td>Reject</td></tr>
+<tr><td>Even number of 1s</td><td>11</td><td>Accept</td><td>Accept</td><td>Accept</td></tr></table>
+<figure><img class="trace-img" src="string-trace.png" alt="Accepted verdict for 101 and the NFA and DFA configurations after each symbol"><figcaption>Prefix-by-prefix comparison generated by the string tester. The Start row represents ε.</figcaption></figure>
+<p><b>Automated coverage.</b> Seven algorithm tests passed. For each of the three languages, all 127 words of length 0–6 over its two-symbol alphabet matched the independent expected rule. Every visited DFA subset also matched the active NFA set. Additional checks covered unreachable states, empty final sets, validation errors and resource limits.</p>
+</section>
+<section><header>CSET302 · M2 · Demonstration and conclusion</header><h2>Live demonstration</h2>
+<ol><li><b>Explain the input.</b> Open the “Ends in 01” preset. Point to the two destinations from q0 on 0. Predict the first DFA row before showing the first step.</li>
+<li><b>Explain a discovery.</b> Advance to step 4. Show why D1 on 1 produces D2. Identify q2 as the reason D2 accepts. Run 101 and then 010. Expand each computation path.</li>
+<li><b>Build a custom case.</b> Declare states s, f, alphabet x, start s, and accepting state f. Put f in the cell for s on x and leave f on x blank. Convert. Predict acceptance of x and rejection of xx. Show the empty subset self-loop.</li>
+<li><b>Show two boundary cases.</b> Load “Even number of 1s” and run the blank word. The accepting start state accepts ε. Enter 02 and point out the invalid symbol at position 2.</li>
+<li><b>Connect the result to the proof.</b> Ask a teammate to pick a prefix. Use the trace to identify the NFA active set and the corresponding DFA state. Explain why this correspondence persists on the next symbol.</li></ol>
+<h3>Questions for the technical discussion</h3>
+<p><b>Why are there only three DFA states in the worked example?</b> The queue expands only sets reached from {q0}. The other subsets of the three-state NFA never arise on an input prefix.</p>
+<p><b>Why can a subset with both accepting and nonaccepting members accept?</b> NFA acceptance requires at least one accepting computation. A nonempty intersection with F captures exactly that condition.</p>
+<p><b>Does conversion guarantee a smallest DFA?</b> Two distinct subsets can have the same future acceptance behavior. Minimization is a separate operation.</p>
+<h3>Limits and conclusion</h3>
+<p>The interface supports one start state, up to 16 NFA states, 8 single-code-point alphabet symbols and 256 symbols per test word. It stops with a diagnostic if a 257th DFA state is needed. Topic 2 would require adding ε-closure at the start and after each symbol move.</p>
+<p>The manual table and the independent word tests agree with the implementation. The invariant on page 3 explains equivalence for arbitrary word lengths. The side-by-side trace lets a presenter connect that argument to a concrete prefix during a live run.</p>
+<h3>Planned work and demo roles</h3>
+<p><b>Project owner — conversion.</b> Validate NFA definitions, check subset construction against the manual table, and explain why D1 on 1 discovers accepting D2. Prepare the M1 algorithm and correctness evidence.</p>
+<p><b>Saivats — interface and string testing.</b> Check the editor, step controls and computation paths. Demonstrate acceptance, rejection and the empty word. Prepare the M2 screenshots and test results.</p>
+<p>Record names, IDs and evidence of completed work in <code>contributions.md</code>.</p>
+<p class="small">Project scope and assessment criteria follow the supplied CSET302 Consolidated Plan (2026), sections 5–9.</p>
+</section></body></html>

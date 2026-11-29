@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#172a30"><title>Subset Studio · NFA to DFA simulator</title>
+  <link rel="stylesheet" href="studio.css">
+  <script defer src="automata.js"></script><script defer src="examples.js"></script><script defer src="studio.js"></script>
+</head>
+<body>
+<header><div class="bar"><div class="brand"><span class="mark" aria-hidden="true">⊆</span>Subset Studio</div><span class="course">CSET302 <span>/</span> Automata Theory</span></div></header>
+<main>
+  <div class="intro"><div><h1>NFA to DFA simulator</h1><p>Build an automaton, follow each subset, and test its language.</p></div>
+  <label class="preset">Load example<select id="example"></select></label></div>
+  <div class="workspace">
+    <section class="card editor" aria-labelledby="input-title"><div class="section-head"><span class="sec-icon" aria-hidden="true">δ</span><h2 id="input-title">NFA definition</h2></div>
+      <form id="editor" novalidate>
+        <div class="fields"><label>States<input id="states" spellcheck="false" required></label><label>Alphabet<input id="alphabet" spellcheck="false" required></label>
+        <label>Start state<input id="start" spellcheck="false" required></label><label>Accepting states<input id="finals" spellcheck="false" placeholder="None"></label></div>
+        <h3>Transition function</h3><p class="hint">Separate destinations with commas. A blank cell means no transition.</p>
+        <div class="scroll" id="nfa-grid"></div><p id="edit-status" role="status"></p>
+        <button class="primary" type="submit">Convert to DFA</button>
+      </form>
+    </section>
+    <section id="pending" class="card placeholder" hidden><h2>Generated DFA</h2><p>Convert your NFA to see its transition table and test strings.</p></section>
+    <div class="results">
+      <section class="card output" aria-labelledby="output-title"><div class="section-head"><span class="sec-icon" aria-hidden="true">𝒫</span><h2 id="output-title">Generated DFA</h2><span id="state-count" class="count"></span></div>
+        <div class="body-pad"><div class="legend"><span>→ Start</span><span>◎ Accepting</span></div>
+        <div class="scroll" id="dfa-table"></div></div>
+        <div class="walk"><div class="walk-head"><h3>Subset construction</h3><span class="counter" id="step-count"></span></div>
+          <div id="step" aria-live="polite"></div>
+          <div class="step-controls"><button type="button" id="prev">Previous</button><button type="button" id="next">Next step</button></div>
+        </div>
+      </section>
+      <section class="card tester" aria-labelledby="test-title"><div class="section-head"><span class="sec-icon" aria-hidden="true">Σ</span><h2 id="test-title">String tester</h2></div>
+        <div class="body-pad"><form id="test-form"><label for="word">Input string <span class="hint">· Leave blank for ε</span></label><div class="test-line"><input id="word" spellcheck="false" autocomplete="off"><button class="test-button">Run test</button></div></form><div id="verdict" role="status"></div><details id="trace-details" hidden><summary>Compare computation paths</summary><div id="trace" class="scroll"></div></details></div>
+      </section>
+    </div>
+  </div>
+</main></body></html>
